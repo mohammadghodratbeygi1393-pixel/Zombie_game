@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Zombie Apocalypse — نسخه ۲۵</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#050b14;color:#eaf6ff;font-family:Tahoma,Arial,sans-serif;overflow:hidden;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}body{ -webkit-touch-callout:none;}#wrap{position:relative;width:100vw;height:100vh;display:grid;place-items:center}canvas{width:100vw;height:100dvh;background:#8fd3ff;display:block;cursor:crosshair;box-shadow:0 0 55px #000;touch-action:none;overscroll-behavior:none}#hud{position:absolute;inset:12px  max(12px,calc((100vw - min(100vw,1200px))/2 + 12px)) auto;display:flex;justify-content:space-between;pointer-events:none;gap:12px;font-weight:bold;text-shadow:0 2px 4px #000} .pill{background:#07111dcc;border:1px solid #65d9ff66;border-radius:12px;padding:9px 13px}.bar{height:9px;width:150px;background:#273746;border-radius:9px;margin-top:6px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#23e6a8,#c5ff5a);width:100%}#help{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);text-align:center;background:#07111dcc;border:1px solid #65d9ff55;border-radius:12px;padding:9px 14px;font-size:13px;white-space:nowrap;pointer-events:none}#overlay{position:absolute;z-index:10;inset:0;display:grid;place-items:center;background:#030914d9;text-align:center;padding:20px}#panel{max-width:560px;background:#0d1d2c;border:1px solid #4bd7ff88;border-radius:20px;padding:28px;box-shadow:0 0 35px #00bfff22}h1{margin:0 0 10px;color:#67e3ff;font-size:34px}p{line-height:1.9;color:#c5d8e6}button{border:0;border-radius:12px;padding:12px 25px;background:linear-gradient(90deg,#00b8d9,#26e0a1);font-weight:bold;font-size:17px;color:#04131b;cursor:pointer}small{color:#8fa9bb}
+#shopToggle{position:absolute;top:104px;right:12px;z-index:6;pointer-events:auto;padding:9px 13px;font-size:14px}#stopToggle{position:absolute;top:104px;left:12px;z-index:6;pointer-events:auto;padding:9px 13px;font-size:14px;background:linear-gradient(90deg,#ffcf5a,#ff8b45)}#shopPanel{display:none;position:absolute;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,440px);height:min(82%,620px);max-height:calc(100% - 24px);overflow:hidden;background:#0b1c2b;border:1px solid #65d9ff99;border-radius:18px;padding:18px;box-shadow:0 12px 50px #000c;text-align:center;display:none;flex-direction:column}#shopPanel h2{color:#70e8ff;margin:4px 38px 8px}#shopItems{display:grid;gap:9px;margin:14px 0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;flex:1;min-height:0;padding:2px 4px}.shopHead{position:relative;flex:none}#shopX,#pauseX{position:absolute;top:0;right:0;width:38px;height:38px;padding:0;border-radius:10px;background:#a83242;color:#fff;font-size:24px;line-height:1}#pausePanel{position:absolute}#pauseX{top:12px;right:12px}.weaponRow{background:linear-gradient(115deg,#18364b,#102334);border-color:#5bdfff55}.weaponRow b{color:#d8f8ff}.weaponRow small{display:inline-block;margin-top:3px;color:#a8c6d8}.weaponRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#142b3d;border:1px solid #4fcbe455;border-radius:12px;text-align:right}.weaponRow button{padding:9px 12px;font-size:12px;white-space:nowrap}.weaponActions{display:flex;flex-direction:column;gap:6px;flex:none}.weaponRow{align-items:center}.weaponRow small{line-height:1.55}.weaponRow button:disabled{opacity:.45;cursor:default}.weaponRow{flex:none}.weaponRow>div{min-width:0}#pausePanel{display:none;position:absolute;z-index:30;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:88%;overflow:auto;background:#0b1c2b;border:1px solid #ffd36b99;border-radius:18px;padding:18px;box-shadow:0 12px 50px #000d;text-align:center;touch-action:pan-y;overscroll-behavior:contain}#pausePanel h2{margin:4px 0 12px;color:#ffd36b}.setting{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;text-align:right;background:#142b3d;padding:10px;border-radius:10px;margin:9px 0}.setting input[type=range]{grid-column:1/-1;width:100%;accent-color:#35d8e8}.setting button{font-size:13px;padding:8px 12px}.pauseActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.pauseActions button{font-size:14px;padding:10px 16px}#mobile{display:none;position:absolute;inset:auto 0 18px;align-items:end;justify-content:space-between;padding:0 20px;pointer-events:none;direction:ltr;z-index:4}
+#stick{ -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;width:126px;height:126px;border:2px solid #8cecff88;border-radius:50%;background:#09223599;position:relative;pointer-events:auto;touch-action:none;box-shadow:0 0 24px #00cfff33 inset}
+#nub{position:absolute;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#b8f7ff,#1685a9);left:37px;top:37px;box-shadow:0 3px 15px #0009}
+#fire{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;width:86px;height:86px;border-radius:50%;padding:0;background:radial-gradient(circle at 35% 30%,#ffb2a1,#f0444e 65%,#8d172d);color:white;border:3px solid #ffd1c888;box-shadow:0 0 25px #ff384b88;font-size:15px}
+#actionButtons{display:flex;align-items:flex-end;gap:10px;pointer-events:auto;direction:ltr}#fireStack{display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#ammoReadout{width:86px;min-height:34px;display:flex;align-items:center;justify-content:center;border-radius:11px;border:2px solid #ffd1c888;background:#07111de8;color:#fff4d6;font-size:21px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 4px #000;box-shadow:0 0 16px #0008;direction:ltr;pointer-events:none}#ammoReadout.empty{color:#ff9b9b;border-color:#ff777788}#reload{width:64px;height:64px;border-radius:50%;padding:0;background:radial-gradient(circle at 35% 30%,#ffe8a6,#d69a28 68%,#795018);color:#201400;border:3px solid #fff0b477;font-size:12px;box-shadow:0 0 18px #e6a52c55;touch-action:none}#reload:disabled{opacity:.5}#ammoStatus{color:#ffd36b;font-size:11px;display:block;margin-top:3px}#desktopReload{position:absolute;right:24px;bottom:24px;z-index:5;padding:10px 15px;font-size:14px;display:none}#toast{position:absolute;left:50%;bottom:145px;transform:translateX(-50%);z-index:7;background:#07111de8;border:1px solid #ffd36b88;border-radius:10px;padding:8px 12px;color:#ffe4a0;font-size:13px;pointer-events:none;opacity:0;transition:opacity .15s}#lookPad{display:none;position:absolute;inset:0 0 125px 45%;z-index:3;touch-action:none;overscroll-behavior:none;pointer-events:auto;background:transparent;border-radius:18px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse),(max-width:700px){#lookPad{display:block}}
+@media (pointer:coarse),(max-width:700px){#mobile{display:flex}#desktopReload{display:none}#help{display:none}#hud{inset:8px 8px auto;font-size:12px;gap:5px}.pill{padding:7px 9px}.bar{width:90px;height:7px}#panel{padding:20px;max-width:90vw}#shopToggle{top:94px;right:8px;font-size:12px;padding:8px 10px}#stopToggle{top:94px;left:8px;font-size:12px;padding:8px 10px}#shopPanel{height:calc(100% - 24px);width:94vw;padding:12px}#pausePanel{padding:14px}h1{font-size:27px}#overlay{background:#030914e8}}
+
+@media (pointer:fine) and (min-width:701px){#desktopReload{display:block}}
+/* Clean mobile layout: one fixed viewport, no nested vh/dvh sizing. */
+html, body {
+  position: fixed !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  margin: 0 !important; padding: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+#wrap {
+  position: fixed !important; inset: 0 !important;
+  display: block !important;
+  width: 100% !important; height: 100% !important;
+  overflow: hidden !important;
+  touch-action: none !important;
+}
+#game {
+  position: absolute !important; inset: 0 !important;
+  display: block !important;
+  width: 100% !important; height: 100% !important;
+  max-width: none !important; max-height: none !important;
+  touch-action: none !important;
+}
+#overlay { z-index: 1000 !important; touch-action: none !important; }
+#panel, #start, #again { pointer-events: auto !important; touch-action: manipulation !important; }
+#lookPad { touch-action: none !important; overscroll-behavior: none !important; }
+#stick, #fire { touch-action: none !important; }
+#shopPanel { max-height: calc(100% - 24px) !important; overscroll-behavior: contain !important; }
+* { -webkit-tap-highlight-color: transparent; }
+
+#roomControls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0;align-items:center}
+#roomControls input{grid-column:1/-1;width:100%;padding:12px;border-radius:10px;border:1px solid #65d9ff88;background:#071522;color:#fff;text-align:center;font-size:19px;letter-spacing:3px}
+#roomStatus{grid-column:1/-1;min-height:26px;color:#ffe28a;font-size:14px;line-height:1.6}
+#roomCodeCard{display:none;background:#071522;border:1px dashed #5de4ff;border-radius:12px;padding:10px;margin:8px 0;font-size:22px;letter-spacing:3px;color:#fff}
+#roomPlayers{font-size:13px;color:#b8d7e8;line-height:1.7}
+#start{margin-top:8px}
+@media(max-width:500px){#roomControls{grid-template-columns:1fr}#roomControls input{grid-column:auto}}
+</style></head>
+<body><div id="wrap"><canvas id="game" width="1000" height="625"></canvas>
+<div id="hud"><div class="pill">سلامتی <div class="bar"><div id="health" class="fill"></div></div></div><div class="pill">موج: <span id="wave">۱</span>　 |　 زامبی‌ها: <span id="left">۳</span></div><div class="pill">امتیاز: <span id="score">۰</span>　🪙 <span id="coins">۰</span><br><small>سلاح: <span id="weaponName">تفنگ پلاسما</span><br>خشاب: <span id="ammoHud">—</span><span id="ammoStatus"></span></small></div></div>
+<button id="shopToggle" type="button">🛒 فروشگاه گان</button><button id="stopToggle" type="button">⏸ توقف</button><div id="shopPanel"><div class="shopHead"><button id="shopX" type="button" aria-label="بستن فروشگاه">×</button><h2>🛒 فروشگاه سلاح‌ها</h2><p>سکه‌ها: <b id="shopCoins">۰</b> 🪙<br><small>نام سلاح‌ها و صداهای بازی الهام‌گرفته از نمونه‌های واقعی‌اند.</small></p></div><div id="shopItems"></div></div><div id="pausePanel"><button id="pauseX" type="button" aria-label="بستن منوی توقف">×</button><h2>⏸ بازی متوقف شد</h2><div class="setting"><label for="sensitivity">حساسیت لمس / ماوس</label><b id="sensitivityValue">۱۰۰٪</b><input id="sensitivity" type="range" min="30" max="250" value="100"></div><div class="setting"><label for="musicVolume">صدای موسیقی</label><b id="musicValue">۴۰٪</b><input id="musicVolume" type="range" min="0" max="100" value="40"><button id="musicMute" type="button">قطع موسیقی</button></div><div class="setting"><label for="fxVolume">صدای افکت‌ها</label><b id="fxValue">۷۰٪</b><input id="fxVolume" type="range" min="0" max="100" value="70"><button id="fxMute" type="button">قطع افکت‌ها</button></div></div><div id="help">حرکت: W A S D　|　هدف‌گیری: ماوس　|　 شلیک: کلیک　|　 شروع دوباره: R</div>
+<div id="overlay"><div id="panel"><h1>☣️ آخرالزمان زامبی</h1><p>تنهایی بازی کن یا با یک نفر دیگر در یک اتاق خصوصی زنده بمان!</p><div id="roomControls"><button id="createRoom" type="button">🏠 ساخت اتاق دونفره</button><button id="joinRoom" type="button">🔑 ورود با کد</button><input id="roomCodeInput" inputmode="numeric" maxlength="7" placeholder="کد اتاق مثل ۱۲۳-۴۵۶" aria-label="کد اتاق"><div id="roomStatus">برای بازی گروهی، میزبان اتاق بسازد و کد را برای دوستان بفرستد.</div></div><div id="roomCodeCard">کد اتاق: <b id="roomCodeText">------</b><div id="roomPlayers">بازیکنان: ۱ از ۲</div></div><button id="start">شروع تک‌نفره</button><p><small>بازی گروهی به اینترنت و باز بودن همین لینک بازی روی هر گوشی نیاز دارد.</small></p></div></div><div id="lookPad" aria-label="ناحیه چرخش دوربین"></div><div id="mobile"><div id="stick"><div id="nub"></div></div><div id="actionButtons"><button id="reload" type="button">⟳<br>تعویض خشاب</button><div id="fireStack"><div id="ammoReadout" aria-live="polite">۱۲/۶</div><button id="fire">شلیک</button></div></div></div><button id="desktopReload" type="button">⟳ تعویض خشاب</button><div id="toast" role="status" aria-live="polite"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),W=c.width,H=c.height;
+const $=id=>document.getElementById(id);let running=false,paused=false,keys={},touchMove={x:0,y:0},lastMouseX=null,sensitivity=1,player={x:0,y:0,a:0,hp:100},bots=[],shots=[],particles=[],score=0,coins=0,wave=1,last=0,spawnTimer=0,flash=0,weapon='pulse',lastShot=0,audioCtx=null,musicGain=null,fxGain=null,musicTimer=null,musicStep=0,musicMuted=false,fxMuted=false,musicLevel=.4,fxLevel=.7,ammoState={},toastTimer=null;
+const weapons=[
+{id:'pulse',name:'کلت ۹ میلی‌متری',cost:0,damage:1,rate:300,magSize:12,startMags:7,ammoCost:300,desc:'خشاب ۱۲تایی · ۷ خشاب آغازین',color:'#cbd5e1'},
+{id:'rapid',name:'یوزی (Uzi)',cost:3500,damage:1,rate:105,magSize:32,startMags:6,ammoCost:650,desc:'خشاب ۳۲تایی · ۶ خشاب آغازین',color:'#8affb8'},
+{id:'heavy',name:'شات‌گان',cost:7000,damage:4,rate:720,magSize:8,startMags:5,ammoCost:800,desc:'خشاب ۸تایی · ۵ خشاب آغازین',color:'#ffbd69'},
+{id:'frost',name:'رایفل تهاجمی M4',cost:10500,damage:2,rate:190,magSize:30,startMags:6,ammoCost:1100,desc:'خشاب ۳۰تایی · ۶ خشاب آغازین',color:'#a7dcff'},
+{id:'nova',name:'AK-47',cost:15000,damage:3,rate:230,magSize:30,startMags:6,ammoCost:1250,desc:'خشاب ۳۰تایی · ۶ خشاب آغازین',color:'#d7a2ff'},
+{id:'arc',name:'MP5',cost:21000,damage:2,rate:125,magSize:30,startMags:6,ammoCost:1350,desc:'خشاب ۳۰تایی · ۶ خشاب آغازین',color:'#ffe66d'},
+{id:'vortex',name:'مسلسل سبک M249',cost:28000,damage:5,rate:115,magSize:100,startMags:3,ammoCost:2400,desc:'خشاب ۱۰۰تایی · ۳ خشاب آغازین',color:'#ff8ac4'},
+{id:'rail',name:'اسنایپر AWP',cost:37000,damage:8,rate:950,magSize:10,startMags:4,ammoCost:2600,desc:'خشاب ۱۰تایی · ۴ خشاب آغازین',color:'#ffffff'},
+{id:'meteor',name:'شات‌گان خودکار',cost:49000,damage:7,rate:430,magSize:20,startMags:4,ammoCost:3000,desc:'خشاب ۲۰تایی · ۴ خشاب آغازین',color:'#ff875e'},
+{id:'singularity',name:'دوربین‌دار سنگین Barrett',cost:65000,damage:12,rate:1100,magSize:10,startMags:4,ammoCost:3500,desc:'خشاب ۱۰تایی · ۴ خشاب آغازین',color:'#c6a0ff'}
+];
+const net={role:'solo',peer:null,hostConn:null,connections:[],remotePlayers:{},myId:'',hostId:'',roomCode:'',lastSend:0,lastBroadcast:0,started:false};
+function netStatus(msg){const el=$('roomStatus');if(el)el.textContent=msg;}
+function resetFailedJoin(){try{net.hostConn?.close();}catch(e){}try{net.peer?.destroy();}catch(e){}net.hostConn=null;net.peer=null;net.role='solo';net.hostId='';net.myId='';}
+function netSend(conn,data){try{if(conn&&conn.open)conn.send(data);}catch(e){}}
+function broadcast(data){for(const c of net.connections)netSend(c,data);}
+function roomCodeFormat(v){const d=String(v||'').replace(/\D/g,'').slice(0,6);return d.length>3?d.slice(0,3)+'-'+d.slice(3):d;}
+function showRoom(code){$('roomCodeCard').style.display='block';$('roomCodeText').textContent=roomCodeFormat(code);$('roomPlayers').textContent=`بازیکنان: ${1+net.connections.length} از ۲`;}
+function playerSnapshot(){const list=[{id:net.hostId||'host',x:player.x,y:player.y,a:player.a,hp:player.hp,name:'میزبان',alive:player.hp>0}];for(const [id,p] of Object.entries(net.remotePlayers))list.push({id,...p});return list;}
+function sendSnapshot(){if(net.role!=='host')return;const snap={type:'snapshot',wave,bots:bots.map(b=>({...b})),players:playerSnapshot(),hostScore:score};broadcast(snap);}
+function handleNetMessage(id,data){
+ if(!data||typeof data!=='object')return;
+ if(net.role==='host'){
+  const rp=net.remotePlayers[id];if(!rp)return;
+  if(data.type==='state'){
+   const x=Number(data.x),y=Number(data.y),a=Number(data.a);
+   if(Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x,y)<22.2&&!blockedAt(x,y,.52)){rp.x=x;rp.y=y;}
+   if(Number.isFinite(a))rp.a=a;
+  }else if(data.type==='fire'){
+   const w=weapons.find(q=>q.id===data.weapon);if(!w)return;
+   const angle=Number(data.a);if(!Number.isFinite(angle))return;
+   let best=null,bd=Infinity;for(const b of bots){const dx=b.x-rp.x,dy=b.y-rp.y,d=Math.hypot(dx,dy),ang=Math.abs(norm(Math.atan2(dy,dx)-angle));if(ang<.24&&d<bd){best=b;bd=d;}}
+   if(best){best.hp-=w.damage;best.hit=.12;if(best.hp<=0){bots=bots.filter(b=>b!==best);rp.score=(rp.score||0)+100;rp.coins=(rp.coins||0)+500;netSend(net.connections.find(c=>c.peer===id),{type:'reward',score:100,coins:500});$('left').textContent=bots.length.toLocaleString('fa-IR');}}
+  }else if(data.type==='ready'){netSend(net.connections.find(c=>c.peer===id),{type:'welcome',id,hostId:net.hostId,players:playerSnapshot()});}
+  return;
+ }
+ if(net.role==='client'){
+  if(data.type==='full'){netStatus('ظرفیت اتاق پر است؛ حداکثر ۲ نفر می‌توانند بازی کنند.');try{net.hostConn?.close();}catch(e){}}
+  if(data.type==='welcome'){net.myId=data.id;net.hostId=data.hostId;netStatus('وصل شدی! منتظر شروع میزبان بمان.');$('roomPlayers').textContent='به اتاق متصل شدی؛ منتظر بازیکنان دیگر...';}
+  if(data.type==='start'){if(!running)start(true);net.started=true;}
+  if(data.type==='snapshot'){
+   bots=Array.isArray(data.bots)?data.bots.map(b=>({...b})):bots;wave=data.wave||wave;$('wave').textContent=wave.toLocaleString('fa-IR');$('left').textContent=bots.length.toLocaleString('fa-IR');
+   net.remotePlayers={};for(const p of (data.players||[])){if(p.id===net.myId){player.hp=p.hp;$('health').style.width=Math.max(0,player.hp)+'%';}else net.remotePlayers[p.id]={...p};}
+  }
+  if(data.type==='reward'){score+=data.score||0;coins+=data.coins||0;saveGame();syncHUD();$('score').textContent=score.toLocaleString('fa-IR');showToast('زامبی را با همکاری گروه شکست دادید! +۵۰۰ سکه');}
+  if(data.type==='room'){ $('roomPlayers').textContent=`بازیکنان: ${data.count} از ۲`; }
+ }
+}
+function attachHostConnection(conn){
+ if(net.connections.length>=1){conn.on('open',()=>{netSend(conn,{type:'full'});setTimeout(()=>conn.close(),250);});return;}
+ net.connections.push(conn);const id=conn.peer;net.remotePlayers[id]={x:2+net.connections.length*1.5,y:1,a:Math.PI,hp:100,name:'بازیکن '+(net.connections.length+1),alive:true,score:0,coins:0};
+ conn.on('data',d=>handleNetMessage(id,d));conn.on('open',()=>{netSend(conn,{type:'welcome',id,hostId:net.hostId,players:playerSnapshot()});broadcast({type:'room',count:1+net.connections.length});showRoom(net.roomCode);netStatus('بازیکن دوم وصل شد؛ آمادهٔ شروع هستید!');});
+ conn.on('close',()=>{net.connections=net.connections.filter(c=>c!==conn);delete net.remotePlayers[id];broadcast({type:'room',count:1+net.connections.length});showRoom(net.roomCode);});
+}
+function createRoom(){
+ if(!window.Peer){netStatus('کتابخانهٔ اتصال بارگذاری نشد؛ اینترنت را بررسی و صفحه را تازه کن.');return;}
+ if(net.peer){netStatus('اتاق یا اتصال قبلی هنوز فعاله.');return;}
+ net.role='host';net.roomCode=String(Math.floor(100000+Math.random()*900000));net.hostId='apoc'+net.roomCode;
+ netStatus('در حال ساخت اتاق...');
+ try{net.peer=new Peer(net.hostId);net.peer.on('open',()=>{showRoom(net.roomCode);netStatus('اتاق آماده است! کد را فقط برای یک نفر بفرست.');$('start').textContent='شروع بازی گروهی';$('start').disabled=false;});net.peer.on('connection',attachHostConnection);net.peer.on('error',e=>{netStatus('خطای اتصال: '+(e.type==='unavailable-id'?'کد اتاق تکراری شد؛ دوباره ساخت اتاق را بزن.':e.type));net.peer?.destroy();net.peer=null;net.role='solo';});}catch(e){netStatus('ساخت اتاق ناموفق بود.');net.peer=null;net.role='solo';}
+}
+function joinRoom(){
+ if(!window.Peer){netStatus('کتابخانهٔ اتصال بارگذاری نشد؛ اینترنت را بررسی کن.');return;}
+ if(net.peer){netStatus('اتصال قبلی هنوز فعاله.');return;}
+ const code=$('roomCodeInput').value.replace(/\D/g,'');if(code.length!==6){netStatus('کد باید دقیقاً ۶ رقم باشد.');return;}
+ net.role='client';net.roomCode=code;net.hostId='apoc'+code;netStatus('در حال اتصال به اتاق...');
+ try{net.peer=new Peer();net.peer.on('open',()=>{net.hostConn=net.peer.connect(net.hostId,{reliable:true});net.hostConn.on('open',()=>{netStatus('اتصال برقرار شد؛ ورود به اتاق...');netSend(net.hostConn,{type:'ready'});$('start').textContent='منتظر میزبان...';$('start').disabled=true;});net.hostConn.on('data',d=>{if(d.type==='full'){netStatus('ظرفیت اتاق پر است (حداکثر ۲ نفر).');return;}handleNetMessage(net.hostId,d);});net.hostConn.on('close',()=>netStatus('ارتباط با میزبان قطع شد.'));});net.peer.on('error',e=>{const msg=e.type==='peer-unavailable'?'اتاق پیدا نشد؛ میزبان باید صفحه را باز نگه دارد و کد همان اتاق را بفرستد.':'اتصال ناموفق بود: '+e.type;netStatus(msg);resetFailedJoin();});setTimeout(()=>{if(net.role==='client'&&net.peer&&!net.hostConn?.open){netStatus('زمان اتصال تمام شد؛ دوباره کد را وارد کن و تلاش کن.');resetFailedJoin();}},15000);}catch(e){netStatus('اتصال ناموفق بود.');resetFailedJoin();}
+}
+$('createRoom').addEventListener('click',createRoom);$('joinRoom').addEventListener('click',joinRoom);$('roomCodeInput').addEventListener('input',e=>{e.target.value=roomCodeFormat(e.target.value);});
+let saved={coins:0,unlocked:['pulse'],weapon:'pulse',ammo:{}};try{saved=JSON.parse(localStorage.getItem('robotDuelSave')||'null')||saved;}catch(e){}coins=Number(saved.coins)||0;const unlocked=new Set(Array.isArray(saved.unlocked)?saved.unlocked:['pulse']);if(!unlocked.has('pulse'))unlocked.add('pulse');if(unlocked.has(saved.weapon))weapon=saved.weapon;ammoState=(saved.ammo&&typeof saved.ammo==='object')?saved.ammo:{};
+function ammoFor(id){const w=weapons.find(x=>x.id===id);if(!w)return null;if(!ammoState[id]||!Number.isFinite(ammoState[id].clip)||!Number.isFinite(ammoState[id].mags)){ammoState[id]={clip:w.magSize,mags:Math.max(0,w.startMags-1)};}ammoState[id].clip=Math.max(0,Math.min(w.magSize,Math.floor(ammoState[id].clip)));ammoState[id].mags=Math.max(0,Math.floor(ammoState[id].mags));return ammoState[id];}
+for(const w of weapons)if(w.id==='pulse'||unlocked.has(w.id))ammoFor(w.id);
+function saveGame(){try{localStorage.setItem('robotDuelSave',JSON.stringify({coins,unlocked:[...unlocked],weapon,ammo:ammoState}));}catch(e){}}
+function showToast(message){const el=$('toast');el.textContent=message;el.style.opacity='1';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity='0',1500);}
+function syncAmmo(){const w=weapons.find(x=>x.id===weapon),a=ammoFor(weapon);$('ammoHud').textContent=a?`${a.clip.toLocaleString('fa-IR')} / ${w.magSize.toLocaleString('fa-IR')}  |  خشاب ذخیره: ${a.mags.toLocaleString('fa-IR')}`:'—';const readout=$('ammoReadout');if(readout){readout.textContent=a?`${a.clip.toLocaleString('fa-IR')}/${a.mags.toLocaleString('fa-IR')}`:'—';readout.classList.toggle('empty',!a||a.clip===0);} $('reload').disabled=!a||a.clip===w.magSize||a.mags<=0;$('desktopReload').disabled=$('reload').disabled;}
+function syncHUD(){$('coins').textContent=coins.toLocaleString('fa-IR');$('weaponName').textContent=(weapons.find(w=>w.id===weapon)||weapons[0]).name;syncAmmo();}
+function renderShop(){ $('shopCoins').textContent=coins.toLocaleString('fa-IR');$('shopItems').innerHTML='';for(const w of weapons){const owned=w.id==='pulse'||unlocked.has(w.id);const a=owned?ammoFor(w.id):null;const row=document.createElement('div');row.className='weaponRow';const info=document.createElement('div');info.innerHTML='<b>'+w.name+'</b><br><small>'+w.desc+' · قیمت سلاح: '+w.cost.toLocaleString('fa-IR')+' سکه'+(owned?`<br>مهمات: ${a.clip}/${w.magSize} · خشاب ذخیره: ${a.mags}`:'')+'</small>';const actions=document.createElement('div');actions.className='weaponActions';const btn=document.createElement('button');btn.textContent=owned?(weapon===w.id?'مجهز است':'انتخاب'):'خرید';btn.disabled=owned&&weapon===w.id||(!owned&&coins<w.cost);btn.onclick=()=>{if(!owned){coins-=w.cost;unlocked.add(w.id);ammoState[w.id]={clip:w.magSize,mags:Math.max(0,w.startMags-1)};}weapon=w.id;saveGame();syncHUD();renderShop();};actions.append(btn);if(owned){const ammoBtn=document.createElement('button');ammoBtn.textContent=`خرید خشاب ×${w.startMags} · ${w.ammoCost}🪙`;ammoBtn.disabled=coins<w.ammoCost;ammoBtn.onclick=()=>{if(coins<w.ammoCost)return;coins-=w.ammoCost;a.mags+=w.startMags;saveGame();syncHUD();renderShop();showToast(`${w.startMags} خشاب برای ${w.name} خریداری شد`);};actions.append(ammoBtn);}row.append(info,actions);$('shopItems').append(row);}}
+const TAU=Math.PI*2;const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// Decorative world obstacles; collision is handled in world coordinates.
+const obstacles=[
+{x:-5,y:-5,r:.95,type:'tree'},{x:4,y:-7,r:1.0,type:'tree'},{x:10,y:-1,r:.9,type:'bush'},
+{x:-10,y:2,r:1.0,type:'tree'},{x:7,y:8,r:1.0,type:'tree'},{x:-4,y:11,r:.9,type:'bush'},
+{x:14,y:6,r:1.0,type:'tree'},{x:-14,y:-6,r:.95,type:'tree'},{x:1,y:15,r:1.0,type:'tree'},
+{x:-12,y:12,r:1.0,type:'bush'},{x:16,y:-10,r:.95,type:'tree'},{x:-16,y:3,r:1.0,type:'tree'},
+{x:4,y:-16,r:.9,type:'bush'},{x:17,y:14,r:1.0,type:'tree'},{x:-18,y:-13,r:1.0,type:'tree'},
+{x:-2,y:-14,r:.95,type:'bush'},{x:12,y:-15,r:1.0,type:'tree'},{x:-17,y:15,r:.9,type:'bush'}
+];
+for(const o of obstacles)o.r*=o.type==='tree'?1.7:1.55;
+function blockedAt(x,y,r=.48){if(Math.hypot(x,y)>22.35-r)return true;return obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<o.r+r);}
+function reset(){syncHUD();player={x:0,y:0,a:0,hp:100};score=0;wave=1;shots=[];particles=[];makeWave();$('score').textContent='۰';$('health').style.width='100%';}
+function makeWave(){bots=[];let n=2+wave;for(let i=0;i<n;i++){let x=0,y=0,tries=0;do{let a=TAU*i/n+Math.random()*.4,r=7+Math.random()*5;x=Math.cos(a)*r;y=Math.sin(a)*r;tries++;}while(blockedAt(x,y,.5)&&tries<24);const zombieSpeed=Math.min(4.2,.62+(wave-1)*.22+Math.random()*.08);bots.push({x,y,hp:2+Math.floor(wave/2),cool:Math.random(),speed:zombieSpeed,hit:0,walk:Math.random()*Math.PI*2,step:0,kind:Math.random(),voiceIn:2+Math.random()*5});} $('wave').textContent=wave.toLocaleString('fa-IR');$('left').textContent=bots.length.toLocaleString('fa-IR');}
+function start(fromNetwork=false){
+  if(running) return;
+  if(net.role==='client'&&!fromNetwork){netStatus('میزبان هنوز بازی را شروع نکرده.');return;}
+  ensureAudio();paused=false;$('pausePanel').style.display='none';$('stopToggle').textContent='⏸ توقف';
+  reset();$('overlay').style.display='none';running=true;net.started=true;last=performance.now();requestAnimationFrame(loop);
+  if(net.role==='host')broadcast({type:'start'});
+}
+const startBtn=$('start');
+startBtn.addEventListener('click',()=>{if(net.role==='host'){start();}else if(net.role==='solo'){start();}});
+function closeShop(){$('shopPanel').style.display='none';}function openShop(){renderShop();$('shopPanel').style.display='flex';} $('shopToggle').onclick=openShop;$('shopX').onclick=closeShop;$('reload').addEventListener('click',reloadWeapon);$('desktopReload').addEventListener('click',reloadWeapon);$('shopPanel').addEventListener('pointerdown',e=>e.stopPropagation());$('shopPanel').addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});let shopDrag=null;$('shopItems').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){shopDrag={id:e.pointerId,y:e.clientY,top:$('shopItems').scrollTop};try{$('shopItems').setPointerCapture(e.pointerId);}catch(_){}}});$('shopItems').addEventListener('pointermove',e=>{if(shopDrag&&e.pointerId===shopDrag.id){$('shopItems').scrollTop=shopDrag.top-(e.clientY-shopDrag.y);e.preventDefault();}});const endShopDrag=e=>{if(shopDrag&&e.pointerId===shopDrag.id)shopDrag=null;};$('shopItems').addEventListener('pointerup',endShopDrag);$('shopItems').addEventListener('pointercancel',endShopDrag);
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('shopPanel').style.display!=='none')closeShop();else if(running)setPaused(!paused);}keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='r'&&running)reloadWeapon();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(running)fire();}});
+c.addEventListener('mousemove',e=>{if(document.pointerLockElement===c){player.a=norm(player.a+e.movementX*.0025*sensitivity);return;}if(lastMouseX!==null){player.a=norm(player.a+(e.clientX-lastMouseX)*.004*sensitivity);}lastMouseX=e.clientX;});
+c.addEventListener('mouseleave',()=>{lastMouseX=null;});
+c.addEventListener('click',()=>{if(!running)return;if(matchMedia('(pointer:fine)').matches&&document.pointerLockElement!==c){c.requestPointerLock?.();return;}fire();});
+// Touch controls: left virtual stick moves; right side rotates horizontally only.
+const stick=document.getElementById('stick'),nub=document.getElementById('nub'),fireBtn=document.getElementById('fire');let stickId=null,stickRect=null;
+function stickUpdate(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,lim=38,d=Math.hypot(dx,dy)||1;if(d>lim){dx=dx/d*lim;dy=dy/d*lim;}nub.style.transform=`translate(${dx}px,${dy}px)`;touchMove.x=dx/lim;touchMove.y=-dy/lim;}
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);stickUpdate(e);});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)stickUpdate(e);});function releaseStick(e){if(e.pointerId===stickId){stickId=null;touchMove={x:0,y:0};nub.style.transform='translate(0,0)';}}stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
+let firing=false,fireLoop=null;fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running)return;firing=true;fire();clearInterval(fireLoop);fireLoop=setInterval(()=>{if(running&&firing)fire();},70);});function stopFiring(e){firing=false;clearInterval(fireLoop);}fireBtn.addEventListener('pointerup',stopFiring);fireBtn.addEventListener('pointercancel',stopFiring);fireBtn.addEventListener('lostpointercapture',stopFiring);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+// Stop touch-drag page scrolling without interfering with button taps or pointer controls.
+const blockPageDrag = e => { if (e.target && (e.target.closest('#shopItems') || e.target.closest('#pausePanel'))) return; if (e.cancelable) e.preventDefault(); };
+document.addEventListener('touchmove', blockPageDrag, {passive:false, capture:true});
+document.addEventListener('gesturestart', blockPageDrag, {passive:false});
+document.addEventListener('gesturechange', blockPageDrag, {passive:false});
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','PageUp','PageDown','Home','End'].includes(e.key)) e.preventDefault();
+}, {capture:true});
+if ('scrollRestoration' in history) history.scrollRestoration='manual';
+const lookPad=document.getElementById('lookPad');
+// Mobile camera: the right half of the playfield is a dedicated horizontal swipe area.
+// Only the finger's X delta changes the camera; vertical movement is ignored completely.
+let lookTouch=null;
+lookPad.addEventListener('pointerdown',e=>{
+  if(!running || lookTouch) return;
+  if(e.pointerType==='mouse' && e.button!==0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  lookTouch={id:e.pointerId,x:e.clientX};
+  try { lookPad.setPointerCapture(e.pointerId); } catch(_) {}
+},{passive:false});
+lookPad.addEventListener('pointermove',e=>{
+  if(!lookTouch || e.pointerId!==lookTouch.id) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const dx=e.clientX-lookTouch.x;
+  // Convert horizontal finger travel directly into yaw; never use vertical travel.
+  player.a=norm(player.a+dx*0.009*sensitivity);
+  lookTouch.x=e.clientX;
+},{passive:false});
+function stopLook(e){
+  if(lookTouch && e.pointerId===lookTouch.id) lookTouch=null;
+}
+lookPad.addEventListener('pointerup',stopLook);
+lookPad.addEventListener('pointercancel',stopLook);
+lookPad.addEventListener('lostpointercapture',stopLook);
+
+// Audio is synthesized locally with Web Audio: no external files or network required.
+function ensureAudio(){
+  if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audioCtx=new AC();musicGain=audioCtx.createGain();fxGain=audioCtx.createGain();
+  musicGain.gain.value=musicMuted?0:musicLevel;fxGain.gain.value=fxMuted?0:fxLevel;
+  musicGain.connect(audioCtx.destination);fxGain.connect(audioCtx.destination);startMusic();
+}
+function tone(freq,duration,type='sawtooth',volume=.2,when=0,slide=0,dest=fxGain){if(!audioCtx||!dest)return;const t=audioCtx.currentTime+when,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(35,freq),t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(dest);o.start(t);o.stop(t+duration+.02);}
+function noiseBurst(duration=.12,volume=.12,filterFreq=1400){if(!audioCtx||!fxGain)return;const n=Math.floor(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=filterFreq;g.gain.value=volume;src.connect(f);f.connect(g);g.connect(fxGain);src.start();}
+function startMusic(){
+ if(!audioCtx||musicTimer)return;
+ // Original, softer action-march loop: steady low drums, bass pulse and a short brass-like motif.
+ const melody=[196,233.08,261.63,233.08,174.61,196,220,196,155.56,174.61,196,174.61,130.81,155.56,174.61,196];
+ const bass=[65.41,65.41,77.78,77.78,58.27,58.27,69.30,69.30];
+ musicTimer=setInterval(()=>{
+  if(!audioCtx||!musicGain)return;
+  const step=musicStep%16, t=audioCtx.currentTime;
+  tone(bass[step%8],.20,'triangle',.055,0,-8,musicGain);
+  if(step%2===0){tone(melody[step],.24,'sawtooth',.026,0,0,musicGain);tone(melody[step]*2,.16,'triangle',.012,.015,0,musicGain);}
+  if(step%4===0){tone(92,.16,'sine',.10,0,-58,musicGain);noiseMusic(.045,.018);}
+  else if(step%4===2){noiseMusic(.075,.025);tone(145,.055,'triangle',.018,0,-55,musicGain);}
+  musicStep++;
+ },300);
+}
+function noiseMusic(duration,volume){if(!audioCtx||!musicGain)return;const n=Math.floor(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();src.buffer=buf;f.type='highpass';f.frequency.value=2500;g.gain.value=volume;src.connect(f);f.connect(g);g.connect(musicGain);src.start();}
+function weaponSound(id){
+ if(!audioCtx||fxMuted)return;
+ // Stylized game effects inspired by familiar firearm categories; synthesized locally.
+ switch(id){
+  case 'pulse': // pistol: crisp, short report
+   noiseBurst(.055,.105,2600);tone(185,.095,'triangle',.10,0,-115);break;
+  case 'rapid': // Uzi: compact, bright automatic crack
+   noiseBurst(.035,.075,3600);tone(310,.055,'square',.045,0,-210);break;
+  case 'heavy': // shotgun: deep body with a broad, short blast
+   noiseBurst(.16,.19,1250);noiseBurst(.075,.085,4200);tone(92,.22,'sine',.17,0,-48);break;
+  case 'frost': // M4-style rifle
+   noiseBurst(.075,.13,3000);tone(220,.085,'triangle',.085,0,-125);break;
+  case 'nova': // AK-style heavier rifle report
+   noiseBurst(.09,.15,2100);tone(145,.12,'sawtooth',.10,0,-85);break;
+  case 'arc': // MP5 compact rapid report
+   noiseBurst(.04,.085,3900);tone(360,.05,'square',.04,0,-230);break;
+  case 'vortex': // light machine gun, heavier repeating thump
+   noiseBurst(.07,.14,2200);tone(125,.11,'triangle',.10,0,-70);break;
+  case 'rail': // sniper: sharp crack and low tail
+   noiseBurst(.18,.20,1900);noiseBurst(.035,.10,5200);tone(78,.30,'sine',.18,0,-42);break;
+  case 'meteor': // automatic shotgun: layered blast
+   noiseBurst(.13,.17,1500);noiseBurst(.07,.10,3900);tone(105,.18,'triangle',.13,0,-55);break;
+  case 'singularity': // heavy Barrett-style game report
+   noiseBurst(.20,.22,1700);noiseBurst(.045,.12,5000);tone(62,.34,'sine',.20,0,-34);break;
+  default: noiseBurst(.06,.10,2600);tone(180,.09,'triangle',.08,0,-100);
+ }
+}
+function zombieVoice(b){if(!audioCtx||fxMuted||Math.random()>.8)return;const type=Math.floor(Math.random()*4),base=65+Math.random()*75;const t=Math.random()*.025;if(type===0){tone(base,.34,'sawtooth',.09,t,-base*.45);tone(base*1.48,.22,'triangle',.035,t+.04,-base*.5);}else if(type===1){tone(base*1.6,.18,'square',.045,t,-base*.8);noiseBurst(.12,.045,850);}else if(type===2){tone(base*.72,.48,'triangle',.075,t,-base*.3);tone(base*1.1,.35,'sawtooth',.025,t+.08,-base*.4);}else{noiseBurst(.22,.075,650);tone(base,.2,'sawtooth',.04,t,-base*.65);}}
+function setPaused(value){if(!running)return;paused=value;$('pausePanel').style.display=paused?'block':'none';$('stopToggle').textContent=paused?'▶ ادامه':'⏸ توقف';if(!paused){last=performance.now();}}
+$('stopToggle').addEventListener('click',()=>{ensureAudio();if(paused)setPaused(false);else setPaused(true);});$('pauseX').addEventListener('click',()=>setPaused(false));
+function bindRange(id,labelId,format,onChange){const el=$(id),lab=$(labelId);el.addEventListener('input',()=>{const v=Number(el.value);lab.textContent=format(v);onChange(v);});}
+bindRange('sensitivity','sensitivityValue',v=>v.toLocaleString('fa-IR')+'٪',v=>sensitivity=v/100);
+bindRange('musicVolume','musicValue',v=>v.toLocaleString('fa-IR')+'٪',v=>{musicLevel=v/100;if(musicGain)musicGain.gain.setTargetAtTime(musicMuted?0:musicLevel,audioCtx.currentTime,.04);});
+bindRange('fxVolume','fxValue',v=>v.toLocaleString('fa-IR')+'٪',v=>{fxLevel=v/100;if(fxGain)fxGain.gain.setTargetAtTime(fxMuted?0:fxLevel,audioCtx.currentTime,.04);});
+$('musicMute').onclick=()=>{musicMuted=!musicMuted;$('musicMute').textContent=musicMuted?'روشن‌کردن موسیقی':'قطع موسیقی';if(musicGain)musicGain.gain.setTargetAtTime(musicMuted?0:musicLevel,audioCtx.currentTime,.04);};
+$('fxMute').onclick=()=>{fxMuted=!fxMuted;$('fxMute').textContent=fxMuted?'روشن‌کردن افکت‌ها':'قطع افکت‌ها';if(fxGain)fxGain.gain.setTargetAtTime(fxMuted?0:fxLevel,audioCtx.currentTime,.04);};
+function reloadWeapon(){if(!running||paused)return;const w=weapons.find(x=>x.id===weapon),a=ammoFor(weapon);if(!w||!a)return;if(a.clip>=w.magSize){showToast('خشاب فعلی پر است');return;}if(a.mags<=0){showToast('خشاب ذخیره نداری؛ از فروشگاه بخر');syncAmmo();return;}a.mags--;a.clip=w.magSize;saveGame();syncAmmo();renderShopIfOpen();showToast('خشاب تعویض شد');}
+function renderShopIfOpen(){if($('shopPanel').style.display==='flex')renderShop();}
+function fire(){const w=weapons.find(x=>x.id===weapon);if(!w)return;const ammo=ammoFor(weapon);if(!ammo||ammo.clip<=0){showToast(ammo&&ammo.mags>0?'خشاب خالیه؛ دکمه تعویض خشاب رو بزن':'مهمات تموم شده؛ از فروشگاه خشاب بخر');syncAmmo();return;}const now=performance.now();if(now-lastShot<w.rate)return;lastShot=now;ammo.clip--;syncAmmo();saveGame();renderShopIfOpen();ensureAudio();weaponSound(weapon);shots.push({a:player.a,life:.18});flash=.07;if(net.role==='client'){netSend(net.hostConn,{type:'fire',a:player.a,weapon});return;}let best=null,bd=Infinity;for(const b of bots){let dx=b.x-player.x,dy=b.y-player.y,d=Math.hypot(dx,dy),ang=Math.abs(norm(Math.atan2(dy,dx)-player.a));if(ang<.24&&d<bd){best=b;bd=d;}}if(best){best.hp-=w.damage;best.hit=.12;for(let i=0;i<7;i++)particles.push({x:best.x,y:best.y,life:.35,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3});if(best.hp<=0){bots=bots.filter(b=>b!==best);score+=100;coins+=500;saveGame();syncHUD();renderShopIfOpen();$('score').textContent=score.toLocaleString('fa-IR');$('left').textContent=bots.length.toLocaleString('fa-IR');}}}
+
+function project(x,y){let dx=x-player.x,dy=y-player.y,a=norm(Math.atan2(dy,dx)-player.a),d=Math.hypot(dx,dy);return {x:W/2+Math.tan(a)*430,y:H/2,d,a};}
+function update(dt){let speed=4.2,fx=Math.cos(player.a),fy=Math.sin(player.a),sx=-fy,sy=fx,mx=0,my=0;if(keys.w||keys.arrowup){mx+=fx;my+=fy}if(keys.s||keys.arrowdown){mx-=fx;my-=fy}if(keys.a){mx-=sx;my-=sy}if(keys.d){mx+=sx;my+=sy}mx+=fx*touchMove.y+sx*touchMove.x;my+=fy*touchMove.y+sy*touchMove.x;let l=Math.hypot(mx,my)||1;
+// Circular castle boundary: keep the player's collision radius inside the wall.
+const nextX=player.x+mx/l*speed*dt,nextY=player.y+my/l*speed*dt;
+// Axis-separated collision lets the player slide around trees and bushes.
+if(!blockedAt(nextX,player.y,.52))player.x=nextX;
+if(!blockedAt(player.x,nextY,.52))player.y=nextY;
+if(net.role!=='client'){for(const b of bots){const targets=[player,...Object.values(net.remotePlayers)].filter(p=>p.hp>0);let target=targets[0]||player,dist=Infinity;for(const t of targets){const dd=Math.hypot(t.x-b.x,t.y-b.y);if(dd<dist){dist=dd;target=t;}}let dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy)||1;b.voiceIn-=dt;if(b.voiceIn<=0){zombieVoice(b);b.voiceIn=4+Math.random()*7;}const bx=b.x+dx/d*b.speed*dt,by=b.y+dy/d*b.speed*dt;if(!blockedAt(bx,b.y,.48))b.x=bx;if(!blockedAt(b.x,by,.48))b.y=by;b.step=Math.min(1,d>1.15?1:0);if(b.step)b.walk+=dt*(7+b.speed*2);b.cool-=dt;b.hit=Math.max(0,b.hit-dt);if(d<1.1&&b.cool<=0){target.hp-=8;b.cool=1.1;flash=.12;if(target===player)$('health').style.width=Math.max(0,player.hp)+'%';else target.alive=target.hp>0;}}}
+for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}particles=particles.filter(p=>p.life>0);shots=shots.filter(s=>(s.life-=dt)>0);flash=Math.max(0,flash-dt);
+if(player.hp<=0){running=false;paused=false;$('pausePanel').style.display='none';$('panel').innerHTML='<h1>پایان بازی!</h1><p>امتیاز تو: '+score.toLocaleString('fa-IR')+'</p><button id="again">دوباره بازی کن</button>';$('overlay').style.display='grid';$('again').onclick=start;}
+if(!bots.length&&running&&net.role!=='client'){wave++;makeWave();player.hp=Math.min(100,player.hp+18);$('health').style.width=player.hp+'%';}}
+function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.fillStyle="#07131e";ctx.fillRect(-W,-H*2,W*3,H*5);
+// روشنایی روز: آسمان آبی پاک، خورشید و چند ابر نرم
+let sky=ctx.createLinearGradient(0,0,0,H*.62);sky.addColorStop(0,'#55baf4');sky.addColorStop(.58,'#9bdcff');sky.addColorStop(1,'#e1f6ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.64);
+// موقعیت خورشید در جهان ثابت است و با چرخش دوربین جابه‌جا می‌شود
+const sunAngle=-.62,sunX=W/2+Math.tan(norm(sunAngle-player.a))*430,sunY=H*.19;
+if(sunX>-120&&sunX<W+120){let halo=ctx.createRadialGradient(sunX,sunY,8,sunX,sunY,115);halo.addColorStop(0,'#fffde8cc');halo.addColorStop(.35,'#fff4b866');halo.addColorStop(1,'#fff1b900');ctx.fillStyle=halo;ctx.fillRect(sunX-120,sunY-120,240,240);ctx.fillStyle='#fff7c9';ctx.beginPath();ctx.arc(sunX,sunY,31,0,TAU);ctx.fill();ctx.strokeStyle='#fffde888';ctx.lineWidth=5;ctx.beginPath();ctx.arc(sunX,sunY,40,0,TAU);ctx.stroke();}
+// ابرهای سبک با جهت دید حرکت می‌کنند
+for(let i=0;i<6;i++){let ca=-1.25+i*.48,cloudX=W/2+Math.tan(norm(ca-player.a))*390,cloudY=H*(.12+(i%3)*.095);if(cloudX>-180&&cloudX<W+180){ctx.save();ctx.globalAlpha=.52;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(cloudX,cloudY,48,13,0,0,TAU);ctx.ellipse(cloudX-22,cloudY+3,24,12,0,0,TAU);ctx.ellipse(cloudX+19,cloudY+2,28,12,0,0,TAU);ctx.fill();ctx.restore();}}
+// زمین قلعه از خط افق به پایین
+let g=ctx.createLinearGradient(0,H*.48,0,H);g.addColorStop(0,'#b5b28a');g.addColorStop(.18,'#8c956d');g.addColorStop(1,'#4b6248');ctx.fillStyle=g;ctx.fillRect(0,H*.48,W,H*.52);
+let sunlight=ctx.createRadialGradient(sunX,H*.55,10,sunX,H*.55,W*.75);sunlight.addColorStop(0,'#fff4bd33');sunlight.addColorStop(1,'#fff4bd00');ctx.fillStyle=sunlight;ctx.fillRect(0,H*.42,W,H*.58);
+// World-anchored arena: scenery is projected from world coordinates,
+// so both walking and turning move the background naturally.
+const projectGround=(wx,wy)=>{const dx=wx-player.x,dy=wy-player.y,d=Math.hypot(dx,dy)||.001,a=norm(Math.atan2(dy,dx)-player.a);return {x:W/2+Math.tan(a)*430,d,a,y:H/2+Math.min(H*.58,430/(d+.35)*1.8)};};
+// دیوار سنگی قلعه به شکل حلقه‌ای دور بازیکن؛ همه قطعات در مختصات جهان‌اند
+const wallR=24,wallN=96,wallPts=[];
+for(let i=0;i<=wallN;i++){const a=i*TAU/wallN;wallPts.push(projectGround(Math.cos(a)*wallR,Math.sin(a)*wallR));}
+for(let i=0;i<wallN;i++){
+ const a=wallPts[i],b=wallPts[i+1];if(Math.abs(a.a)>1.42&&Math.abs(b.a)>1.42)continue;if(a.d<1||b.d<1)continue;
+ const baseA=Math.min(H*.94,a.y),baseB=Math.min(H*.94,b.y),heightA=Math.max(8,Math.min(190,250/(a.d+.5))),heightB=Math.max(8,Math.min(190,250/(b.d+.5)));
+ const topA=H/2-heightA*.58,topB=H/2-heightB*.58;
+ ctx.fillStyle=i%2?'#a99d83':'#c0b49a';ctx.beginPath();ctx.moveTo(a.x,topA);ctx.lineTo(b.x,topB);ctx.lineTo(b.x,baseB);ctx.lineTo(a.x,baseA);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#665b4b88';ctx.lineWidth=Math.max(1,3/Math.max(1,a.d*.16));ctx.stroke();
+ // کنگره‌های بالای دیوار
+ if(i%3===0){const mid=(a.x+b.x)/2,tw=Math.max(2,Math.min(15,24/(a.d+.3))),th=Math.max(3,Math.min(18,28/(a.d+.3)));ctx.fillStyle='#d2c5a8';ctx.fillRect(mid-tw/2,topA-th,tw,th);}
+ // برجک‌های سنگی در فواصل منظم
+ if(i%12===0){const mid=(a.x+b.x)/2,bw=Math.max(5,Math.min(30,48/(a.d+.4))),bh=Math.max(10,Math.min(46,66/(a.d+.4)));ctx.fillStyle='#8e8069';ctx.fillRect(mid-bw/2,topA-bh*.55,bw,bh*.55);ctx.fillStyle='#d4c6a8';for(let k=-1;k<=1;k++)ctx.fillRect(mid+k*bw*.3-bw*.09,topA-bh*.68,bw*.18,bh*.16);ctx.fillStyle='#594d40';ctx.fillRect(mid-bw*.13,topA-bh*.34,bw*.26,bh*.3);}
+}
+// perspective floor grid follows the player's world position and heading
+ctx.strokeStyle='#55dfff55';ctx.lineWidth=1.25;
+for(let gy=-18;gy<=18;gy+=2){
+  const a=projectGround(-35,gy),b=projectGround(35,gy);
+  if(Math.abs(a.a)<1.48||Math.abs(b.a)<1.48){ctx.beginPath();ctx.moveTo(a.x,Math.min(H,a.y));ctx.lineTo(b.x,Math.min(H,b.y));ctx.stroke();}
+}
+for(let gx=-35;gx<=35;gx+=2){
+  const a=projectGround(gx,-35),b=projectGround(gx,35);
+  ctx.beginPath();ctx.moveTo(a.x,Math.min(H,a.y));ctx.lineTo(b.x,Math.min(H,b.y));ctx.stroke();
+}
+// Trees and bushes are projected from the world and drawn before zombies.
+const scenery=[...obstacles].sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+for(const o of scenery){const p=projectGround(o.x,o.y);if(p.d<.45||Math.abs(p.a)>1.35)continue;
+ // Make scenery unmistakably larger than the player: tall tree crowns and broad bushes.
+ const tree=o.type==='tree';const sz=tree?Math.min(720,1320/(p.d+.35)):Math.min(430,820/(p.d+.35));const x=p.x,y=Math.min(H*.94,p.y);if(x<-sz*1.1||x>W+sz*1.1)continue;ctx.save();ctx.fillStyle='#182a1c99';ctx.beginPath();ctx.ellipse(x,y,sz*(tree?.31:.58),sz*(tree?.075:.16),0,0,TAU);ctx.fill();if(tree){
+   // Thick trunk, towering canopy, and layered foliage.
+   ctx.fillStyle='#60452d';ctx.fillRect(x-sz*.105,y-sz*1.18,sz*.21,sz*1.18);ctx.fillStyle='#315f38';ctx.beginPath();ctx.arc(x,y-sz*1.23,sz*.58,0,TAU);ctx.arc(x-sz*.36,y-sz*.98,sz*.42,0,TAU);ctx.arc(x+sz*.36,y-sz*.99,sz*.43,0,TAU);ctx.arc(x,y-sz*1.58,sz*.38,0,TAU);ctx.fill();ctx.fillStyle='#4e8749';ctx.beginPath();ctx.arc(x-sz*.18,y-sz*1.52,sz*.28,0,TAU);ctx.arc(x+sz*.25,y-sz*1.25,sz*.25,0,TAU);ctx.fill();
+ }else{ctx.fillStyle='#2e6638';ctx.beginPath();ctx.ellipse(x,y-sz*.3,sz*.68,sz*.48,0,0,TAU);ctx.fill();ctx.fillStyle='#57934b';ctx.beginPath();ctx.arc(x-sz*.35,y-sz*.42,sz*.27,0,TAU);ctx.arc(x+sz*.18,y-sz*.52,sz*.3,0,TAU);ctx.arc(x+sz*.48,y-sz*.3,sz*.23,0,TAU);ctx.fill();}ctx.restore();}
+// zombies sorted far to near; stylized undead with swinging arms and legs
+let sorted=[...bots].sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+for(const b of sorted){
+ let p=project(b.x,b.y);if(p.d<.4||Math.abs(p.a)>1.25)continue;
+ let size=Math.min(230,260/p.d),x=p.x,y=H/2+size*.1;if(x<-size||x>W+size)continue;
+ ctx.save();ctx.translate(x,y+Math.abs(Math.sin(b.walk*2))*(b.step?size*.025:0));
+ ctx.fillStyle='#02081299';ctx.beginPath();ctx.ellipse(0,size*.62,size*.34,size*.09,0,0,TAU);ctx.fill();
+ const skin=b.hit>0?'#d9f5d1':'#668d61';ctx.shadowColor=b.hit>0?'#fff':'#75ff72';ctx.shadowBlur=14;
+ // ragged torso
+ ctx.fillStyle=skin;ctx.beginPath();ctx.moveTo(-size*.23,-size*.12);ctx.lineTo(-size*.29,size*.32);ctx.lineTo(-size*.18,size*.43);ctx.lineTo(size*.2,size*.4);ctx.lineTo(size*.28,size*.05);ctx.lineTo(size*.17,-size*.16);ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle='#263d2d';ctx.fillRect(-size*.16,size*.05,size*.32,size*.18);
+ // torn shirt patches
+ ctx.fillStyle='#472f32';ctx.beginPath();ctx.moveTo(-size*.2,size*.0);ctx.lineTo(-size*.04,size*.07);ctx.lineTo(-size*.11,size*.2);ctx.lineTo(-size*.22,size*.17);ctx.fill();
+ // neck and oversized head
+ ctx.fillStyle='#73966b';ctx.fillRect(-size*.075,-size*.25,size*.15,size*.13);
+ ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(0,-size*.34,size*.19,size*.2,-.08,0,TAU);ctx.fill();
+ // messy hair
+ ctx.fillStyle='#25302a';ctx.beginPath();ctx.moveTo(-size*.19,-size*.38);ctx.lineTo(-size*.17,-size*.52);ctx.lineTo(-size*.07,-size*.45);ctx.lineTo(size*.01,-size*.54);ctx.lineTo(size*.08,-size*.44);ctx.lineTo(size*.18,-size*.49);ctx.lineTo(size*.18,-size*.3);ctx.closePath();ctx.fill();
+ // glowing eyes and mouth
+ ctx.fillStyle='#ff4d45';ctx.shadowColor='#ff342c';ctx.shadowBlur=10;ctx.fillRect(-size*.105,-size*.36,size*.065,size*.035);ctx.fillRect(size*.04,-size*.36,size*.065,size*.035);ctx.shadowBlur=0;
+ ctx.fillStyle='#18221d';ctx.fillRect(-size*.075,-size*.25,size*.15,size*.035);ctx.fillStyle='#d5d9bb';for(let tooth=-1;tooth<=1;tooth++)ctx.fillRect(tooth*size*.045-size*.012,-size*.25,size*.024,size*.025);
+ // limbs swing opposite each other as the zombie walks
+ const stride=Math.sin(b.walk)*(b.step?.38:.035),armSwing=Math.sin(b.walk+Math.PI)*(b.step?.42:.025);ctx.lineCap='round';
+ for(const side of [-1,1]){
+  ctx.save();ctx.translate(side*size*.14,size*.35);ctx.rotate(stride*side);ctx.strokeStyle='#668d61';ctx.lineWidth=size*.085;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(side*size*.035,size*.19);ctx.lineTo(-side*size*.025,size*.32);ctx.stroke();ctx.fillStyle='#9bb18a';ctx.fillRect(-size*.07,size*.29,size*.14,size*.055);ctx.restore();
+  ctx.save();ctx.translate(side*size*.25,-size*.12);ctx.rotate(armSwing*side-.28);ctx.strokeStyle=skin;ctx.lineWidth=size*.09;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(side*size*.04,size*.18);ctx.lineTo(side*size*.12,size*.29);ctx.stroke();ctx.fillStyle='#8fae7e';ctx.beginPath();ctx.arc(side*size*.12,size*.3,size*.065,0,TAU);ctx.fill();for(let k=0;k<3;k++){ctx.strokeStyle='#d8e6c6';ctx.lineWidth=Math.max(1,size*.012);ctx.beginPath();ctx.moveTo(side*size*(.12+(k-1)*.025),size*.33);ctx.lineTo(side*size*(.15+(k-1)*.03),size*.39);ctx.stroke();}ctx.restore();
+ }
+ ctx.restore();
+ // health bar over the zombie
+ ctx.fillStyle='#06131b';ctx.fillRect(x-size*.32,y-size*.58,size*.64,5);ctx.fillStyle='#a5f05c';ctx.fillRect(x-size*.32,y-size*.58,size*.64*Math.max(0,b.hp/(2+Math.floor(wave/2))),5);
+}
+// Remote teammates are drawn as colored survivor silhouettes in the shared arena.
+for(const rp of Object.values(net.remotePlayers)){if(!rp||rp.hp<=0)continue;const q=project(rp.x,rp.y);if(q.d<.5||Math.abs(q.a)>1.3)continue;const z=Math.min(115,125/q.d),xx=q.x,yy=H/2+z*.12;if(xx<-z||xx>W+z)continue;ctx.save();ctx.translate(xx,yy);ctx.fillStyle='#153e62';ctx.beginPath();ctx.ellipse(0,z*.2,z*.22,z*.34,0,0,TAU);ctx.fill();ctx.fillStyle='#f0c89b';ctx.beginPath();ctx.arc(0,-z*.22,z*.14,0,TAU);ctx.fill();ctx.strokeStyle='#d9f6ff';ctx.lineWidth=Math.max(2,z*.07);ctx.beginPath();ctx.moveTo(-z*.12,z*.02);ctx.lineTo(-z*.25,z*.24);ctx.moveTo(z*.12,z*.02);ctx.lineTo(z*.25,z*.24);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 13px Tahoma';ctx.textAlign='center';ctx.fillText(rp.name||'هم‌تیمی',0,-z*.48);ctx.restore();}
+// weapon silhouette
+ctx.fillStyle='#101e2b';ctx.beginPath();ctx.moveTo(W*.42,H);ctx.lineTo(W*.45,H*.82);ctx.lineTo(W*.55,H*.82);ctx.lineTo(W*.59,H);ctx.fill();let gun=ctx.createLinearGradient(W*.44,0,W*.56,0);gun.addColorStop(0,'#0b1725');gun.addColorStop(.5,'#5b8796');gun.addColorStop(1,'#101d2a');ctx.fillStyle=gun;ctx.fillRect(W*.475,H*.81,W*.05,H*.14);const activeGun=weapons.find(w=>w.id===weapon)||weapons[0];ctx.fillStyle=activeGun.color;ctx.shadowColor=activeGun.color;ctx.shadowBlur=18;ctx.fillRect(W*.49,H*.8,W*.02,H*.035);ctx.shadowBlur=0;ctx.fillStyle='#253e50';ctx.fillRect(W*.455,H*.855,W*.09,H*.07);ctx.fillStyle='#9bd9e8';ctx.fillRect(W*.465,H*.84,W*.07,H*.018);
+if(flash>0){ctx.fillStyle='#a5faff';ctx.globalAlpha=flash*9;ctx.beginPath();ctx.arc(W/2,H*.76,45,0,TAU);ctx.fill();ctx.globalAlpha=1;}
+// crosshair
+ctx.strokeStyle='#baf8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2-13,H/2);ctx.lineTo(W/2-4,H/2);ctx.moveTo(W/2+4,H/2);ctx.lineTo(W/2+13,H/2);ctx.moveTo(W/2,H/2-13);ctx.lineTo(W/2,H/2-4);ctx.moveTo(W/2,H/2+4);ctx.lineTo(W/2,H/2+13);ctx.stroke();
+}
+function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000);last=t;if(!paused)update(dt);if(net.role==='client'&&!paused&&t-net.lastSend>50){net.lastSend=t;netSend(net.hostConn,{type:'state',x:player.x,y:player.y,a:player.a,hp:player.hp});}if(net.role==='host'&&t-net.lastBroadcast>100){net.lastBroadcast=t;sendSnapshot();}draw();requestAnimationFrame(loop)}
+syncHUD();draw();window.addEventListener('beforeunload',()=>{try{net.peer?.destroy();}catch(e){}});
+})();
+</script></body></html>
